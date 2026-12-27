@@ -8,7 +8,11 @@ freecode is a free coding agent for your terminal. It is designed to help beginn
 
 ## Install
 
-With npm:
+## AppImage build (self-updating)
+
+This fork adds a turnkey build system that packages freecode Desktop (Linux x64) into a single self-updating `freecode-<version>-x86_64.AppImage` while keeping every feature and the in-app **Update → Restart to update** flow working. Updates are rebuilt atomically inside the same `.AppImage` file, with no external overlay folder. See [APPIMAGE.md](APPIMAGE.md) for full details.
+
+## With npm:
 
 ```sh
 npm install -g freecode-sh && freecode
@@ -37,9 +41,6 @@ The product source is currently developed in a private repository and is not mir
 - [npm package](https://www.npmjs.com/package/freecode-sh)
 - [Privacy policy](https://freecode.sh/privacy)
 
-## AppImage build (self-updating)
-
-This fork adds a turnkey build system that packages freecode Desktop (Linux x64) into a single self-updating `freecode-<version>-x86_64.AppImage` while keeping every feature and the in-app **Update → Restart to update** flow working. Updates are rebuilt atomically inside the same `.AppImage` file, with no external overlay folder. See [APPIMAGE.md](APPIMAGE.md) for full details.
 
 Build on Linux or WSL:
 
