@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=freecode
+Comment=Freecode desktop coding workspace
+Exec=freecode %u
+Icon=freecode
+Type=Application
+Categories=Development;IDE;
+MimeType=x-scheme-handler/freecode;
+Terminal=false
+StartupWMClass=freecode
+X-AppImage-Name=freecode

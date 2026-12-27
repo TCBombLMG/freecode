@@ -37,3 +37,17 @@ The product source is currently developed in a private repository and is not mir
 - [npm package](https://www.npmjs.com/package/freecode-sh)
 - [Privacy policy](https://freecode.sh/privacy)
 
+## AppImage build (self-updating)
+
+This fork adds a turnkey build system that packages freecode Desktop (Linux x64) into a single self-updating `freecode-<version>-x86_64.AppImage` while keeping every feature and the in-app **Update → Restart to update** flow working. Updates are rebuilt atomically inside the same `.AppImage` file, with no external overlay folder. See [APPIMAGE.md](APPIMAGE.md) for full details.
+
+Build on Linux or WSL:
+
+```bash
+sudo apt install curl tar nodejs squashfs-tools
+chmod +x ./build-appimage.sh
+./build-appimage.sh
+```
+
+Or run the **Build freecode AppImage** workflow from the **Actions** tab on GitHub (no Linux machine needed) and download the artifact.
+

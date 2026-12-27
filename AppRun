@@ -1,0 +1,32 @@
+#!/bin/sh
+set -e
+
+HERE="$(dirname "$(readlink -f "$0")")"
+
+# Preserve AppImage metadata for the in-app self-updater and launcher integration.
+if [ -n "$APPIMAGE" ]; then
+  export FREECODE_APPIMAGE_PATH="$APPIMAGE"
+fi
+export FREECODE_APPDIR="$HERE"
+export CHROME_DESKTOP="freecode.desktop"
+
+# Use Chromium's standard user-namespace sandbox when available, and fall back
+# to --no-sandbox only if the kernel/AppArmor blocks unprivileged user namespaces.
+SANDBOX_FLAG=""
+if [ -f /proc/sys/kernel/unprivileged_userns_clone ]; then
+  if [ "$(cat /proc/sys/kernel/unprivileged_userns_clone 2>/dev/null || echo 1)" = "0" ]; then
+    SANDBOX_FLAG="--no-sandbox"
+  fi
+fi
+
+if [ -z "$SANDBOX_FLAG" ] && [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+  if [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0)" = "1" ]; then
+    SANDBOX_FLAG="--no-sandbox"
+  fi
+fi
+
+if [ -n "$SANDBOX_FLAG" ]; then
+  exec "$HERE/freecode" "$SANDBOX_FLAG" "$@"
+else
+  exec "$HERE/freecode" "$@"
+fi

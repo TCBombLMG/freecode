@@ -1,0 +1,5 @@
+dist/
+*.AppImage
+*.tar.gz
+*.squashfs
+.DS_Store
