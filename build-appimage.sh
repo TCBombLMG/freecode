@@ -89,13 +89,24 @@ cp "$SCRIPT_DIR/freecode.desktop" "$APPDIR/freecode.desktop"
 cp "$APPDIR/resources/freecode.png" "$APPDIR/freecode.png"
 ln -sf freecode.png "$APPDIR/.DirIcon"
 
-# Copy self-updater patcher into the AppDir and apply it to linux-updater.cjs.
-cp "$SCRIPT_DIR/patches/patch-linux-updater.cjs" "$APPDIR/resources/app/desktop/patch-linux-updater.cjs"
-node "$SCRIPT_DIR/patches/patch-linux-updater.cjs" "$APPDIR/resources/app/desktop/linux-updater.cjs"
+# Patch linux-updater.cjs for AppImage self-updates. Upstream switched
+# from a loose resources/app/desktop/ tree to a packed resources/app.asar
+# (0.1.0-rc.2042+), so handle both layouts.
+if [ -f "$APPDIR/resources/app.asar" ]; then
+  echo "Detected ASAR layout: patching resources/app.asar..."
+  node "$SCRIPT_DIR/patches/patch-linux-updater.cjs" "$APPDIR/resources/app.asar"
+elif [ -f "$APPDIR/resources/app/desktop/linux-updater.cjs" ]; then
+  echo "Detected loose layout: patching resources/app/desktop/linux-updater.cjs..."
+  cp "$SCRIPT_DIR/patches/patch-linux-updater.cjs" "$APPDIR/resources/app/desktop/patch-linux-updater.cjs"
+  node "$SCRIPT_DIR/patches/patch-linux-updater.cjs" "$APPDIR/resources/app/desktop/linux-updater.cjs"
+else
+  echo "Error: could not find linux-updater.cjs in either loose or ASAR layout." >&2
+  exit 1
+fi
 
-# Optionally bundle mksquashfs inside the AppImage so in-app updates work even
-# on systems that don't have squashfs-tools installed globally.
-if [ "${BUNDLE_MKSQUASHFS:-0}" = "1" ]; then
+# Bundle mksquashfs by default so in-app self-updates work even on systems
+# without squashfs-tools installed globally. Set BUNDLE_MKSQUASHFS=0 to skip.
+if [ "${BUNDLE_MKSQUASHFS:-1}" = "1" ]; then
   MKSQ_PATH="$(command -v mksquashfs)"
   mkdir -p "$APPDIR/usr/bin"
   cp "$MKSQ_PATH" "$APPDIR/usr/bin/mksquashfs"
@@ -122,5 +133,5 @@ echo ""
 echo "Done! Built: $OUTPUT"
 ls -lh "$OUTPUT"
 echo ""
-echo "Note: For automatic in-app self-updates, ensure 'squashfs-tools' (mksquashfs)"
-echo "is installed on the target Linux system (or build with BUNDLE_MKSQUASHFS=1)."
+echo "Note: mksquashfs is bundled by default (BUNDLE_MKSQUASHFS=1), so in-app"
+echo "self-updates work without squashfs-tools installed on the target system."
